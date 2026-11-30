@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        role: [auditd, aide, fail2ban]
+        role: [auditd, aide, fail2ban, psad]
         os: [debian-12, debian-13, ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
     env:
       SSH: ssh -i tests/vm/key -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR root@127.0.0.1
@@ -39,6 +39,7 @@ jobs:
             auditd)   wrong="auditd_enable_flag=9" ;;
             aide)     wrong="aide_db_keep=many" ;;
             fail2ban) wrong="fail2ban_loglevel=LOUD" ;;
+            psad)     wrong="psad_email_danger_level=9" ;;
           esac
           if ansible-playbook -i tests/inventory.ini playbooks/${{ matrix.role }}.yml -e "${wrong}" | tee /tmp/wrong.txt; then
             echo "The role accepted ${wrong}"

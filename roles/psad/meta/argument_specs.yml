@@ -1,0 +1,55 @@
+---
+argument_specs:
+  main:
+    short_description: psad port scan detection with its own nftables log rule
+    description:
+      - Detects port scans and reports them by mail.
+      - Brings its own nftables rule that logs unwanted connection attempts, and reads them from the journal.
+    options:
+      psad_packages:
+        type: list
+        elements: str
+        description: Packages that are installed.
+      psad_log_rule:
+        type: bool
+        description: Add the role's own nftables table that logs connection attempts for psad.
+      psad_service_ports_tcp:
+        type: list
+        elements: int
+        description: TCP ports of your services - connection attempts to them are not logged.
+      psad_service_ports_udp:
+        type: list
+        elements: int
+        description: UDP ports of your services - connection attempts to them are not logged.
+      psad_log_limit:
+        type: str
+        description: Upper limit of logged packets (nftables limit expression).
+      psad_log_prefix:
+        type: str
+        description: Prefix of the log lines.
+      psad_email_alerts:
+        type: bool
+        description: Send mails.
+      psad_email:
+        type: str
+        description: Receiver of the mails.
+      psad_email_danger_level:
+        type: int
+        choices: [1, 2, 3, 4, 5]
+        description: Danger level from which a mail is sent.
+      psad_local_mail_only:
+        type: bool
+        description: A mail server that the psad package brings along listens on this host only.
+      psad_ignore_ips:
+        type: list
+        elements: str
+        description: Addresses and networks that are never seen as scanners.
+      psad_hostname:
+        type: str
+        description: Name of this host in the mails.
+      psad_home_net:
+        type: str
+        description: Networks psad treats as its own.
+      psad_extra_settings:
+        type: dict
+        description: Any other setting of psad.conf.

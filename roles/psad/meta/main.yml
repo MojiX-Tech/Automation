@@ -1,0 +1,23 @@
+---
+galaxy_info:
+  author: MojiX-Tech
+  description: psad port scan detection that works out of the box - own nftables log rule, reads the journal, mail for real scans only
+  license: Apache-2.0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+        - resolute
+  galaxy_tags:
+    - psad
+    - security
+    - portscan
+    - ids
+    - nftables
+dependencies: []

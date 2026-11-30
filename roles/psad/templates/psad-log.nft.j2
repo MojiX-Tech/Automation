@@ -1,0 +1,26 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (role psad) - local changes are overwritten
+#
+# Logs for psad. This table only LOGS - it accepts and drops nothing, and the
+# other tables of the host are not touched. Logged is every new connection
+# attempt from outside to a port that is not one of the services below.
+
+table inet psad_log
+delete table inet psad_log
+
+table inet psad_log {
+    chain input {
+        # before the filter rules of the host, so that psad also sees what they drop
+        type filter hook input priority -5; policy accept;
+
+        iif "lo" return
+        ct state != new return
+{% if psad_service_ports_tcp %}
+        tcp dport { {{ psad_service_ports_tcp | join(', ') }} } return
+{% endif %}
+{% if psad_service_ports_udp %}
+        udp dport { {{ psad_service_ports_udp | join(', ') }} } return
+{% endif %}
+        meta l4proto { tcp, udp } limit rate {{ psad_log_limit }} log prefix "{{ psad_log_prefix }}"
+    }
+}

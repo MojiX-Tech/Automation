@@ -1,0 +1,13 @@
+---
+# The settings the role writes into /etc/psad/psad.conf. psad reads the kernel
+# log from the journal: a current system writes no /var/log/messages any more.
+psad_base_settings:
+  EMAIL_ADDRESSES: "{{ psad_email }}"
+  HOSTNAME: "{{ psad_hostname }}"
+  HOME_NET: "{{ psad_home_net }}"
+  ALERTING_METHODS: "{{ 'ALL' if psad_email_alerts | bool else 'noemail' }}"
+  EMAIL_ALERT_DANGER_LEVEL: "{{ psad_email_danger_level }}"
+  ENABLE_FW_MSG_READ_CMD: "Y"
+  FW_MSG_READ_CMD: /usr/bin/journalctl
+  FW_MSG_READ_CMD_ARGS: "-f -k"
+  ENABLE_FW_LOGGING_CHECK: "N"

@@ -1,0 +1,131 @@
+---
+- name: Debian or Ubuntu only
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] == 'Debian'
+    fail_msg: "The role psad supports Debian and Ubuntu, not {{ ansible_facts['distribution'] }}."
+    quiet: true
+  tags: [always]
+
+# The psad package needs a mail server and installs one when the host has none
+# (Ubuntu: postfix, which would listen on every address of the host).
+- name: Check for a mail server
+  ansible.builtin.stat:
+    path: /usr/sbin/sendmail
+    get_checksum: false
+  register: psad_sendmail_stat
+  tags: [psad_install]
+
+- name: A mail server that comes with psad listens on this host only
+  ansible.builtin.debconf:
+    name: postfix
+    question: postfix/main_mailer_type
+    value: Local only
+    vtype: select
+  when:
+    - psad_local_mail_only | bool
+    - not psad_sendmail_stat.stat.exists
+  tags: [psad_install]
+
+- name: Install psad
+  ansible.builtin.apt:
+    name: "{{ psad_packages }}"
+    state: present
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [psad_install]
+
+# The log rule: its own table, loaded by its own unit. /etc/nftables.conf and
+# the nftables service are not touched.
+- name: Log rule for psad (nftables table inet psad_log)
+  ansible.builtin.template:
+    src: psad-log.nft.j2
+    dest: /etc/psad/psad-log.nft
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/nft -c -f %s
+  when: psad_log_rule | bool
+  notify: Load the log rule
+  tags: [psad_log_rule]
+
+- name: Unit that loads the log rule at boot
+  ansible.builtin.template:
+    src: psad-log.service.j2
+    dest: /etc/systemd/system/psad-log.service
+    owner: root
+    group: root
+    mode: "0644"
+  when: psad_log_rule | bool
+  notify: Load the log rule
+  tags: [psad_log_rule]
+
+- name: Enable and start the log rule
+  ansible.builtin.systemd:
+    name: psad-log.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: psad_log_rule | bool
+  tags: [psad_log_rule]
+
+- name: Check for the unit of the log rule
+  ansible.builtin.stat:
+    path: /etc/systemd/system/psad-log.service
+    get_checksum: false
+  register: psad_log_unit_stat
+  when: not (psad_log_rule | bool)
+  tags: [psad_log_rule]
+
+- name: Stop and disable the log rule
+  ansible.builtin.systemd:
+    name: psad-log.service
+    enabled: false
+    state: stopped
+  when:
+    - not (psad_log_rule | bool)
+    - psad_log_unit_stat.stat.exists
+  tags: [psad_log_rule]
+
+- name: Remove the files of the log rule
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/systemd/system/psad-log.service
+    - /etc/psad/psad-log.nft
+  when: not (psad_log_rule | bool)
+  tags: [psad_log_rule]
+
+# Only these lines of the distribution's file are changed, everything else stays.
+- name: Settings in /etc/psad/psad.conf
+  ansible.builtin.lineinfile:
+    path: /etc/psad/psad.conf
+    regexp: '^{{ item.key }}\s'
+    line: "{{ '%-27s %s;' | format(item.key, item.value) }}"
+  loop: "{{ psad_base_settings | combine(psad_extra_settings) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Restart psad
+  tags: [psad_config]
+
+# danger level 0 = psad never reports this address
+- name: Addresses that are never seen as scanners (/etc/psad/auto_dl)
+  ansible.builtin.lineinfile:
+    path: /etc/psad/auto_dl
+    regexp: '^{{ item | regex_escape }}\s'
+    line: "{{ item }}    0;"
+  loop: "{{ psad_ignore_ips }}"
+  notify: Restart psad
+  tags: [psad_config]
+
+- name: Apply the settings now
+  ansible.builtin.meta: flush_handlers
+  tags: [psad_config, psad_log_rule]
+
+- name: Enable and start psad
+  ansible.builtin.service:
+    name: psad
+    enabled: true
+    state: started
+  tags: [psad_install]

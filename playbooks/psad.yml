@@ -1,0 +1,7 @@
+---
+# ansible-playbook -i "server1.example.com," playbooks/psad.yml
+- name: (role = psad) detect port scans and report them
+  hosts: all
+  become: true
+  roles:
+    - psad

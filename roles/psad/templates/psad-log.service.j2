@@ -1,0 +1,14 @@
+# Managed by Ansible (role psad) - local changes are overwritten
+[Unit]
+Description=Log rule for psad (nftables table inet psad_log)
+After=network-pre.target
+Before=psad.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/psad/psad-log.nft
+ExecStop=-/usr/sbin/nft delete table inet psad_log
+
+[Install]
+WantedBy=multi-user.target

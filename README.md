@@ -24,6 +24,7 @@ name a role in a playbook.
 | [`auditd`](https://github.com/MojiX-Tech/Automation/blob/main/roles/auditd/README.md) | Lean audit baseline: who did what, which security files changed. One weekly mail, only when something is notable. | `mojix_tech.automation.auditd` |
 | [`aide`](https://github.com/MojiX-Tech/Automation/blob/main/roles/aide/README.md) | Lean file integrity check: one weekly mail, only for changes that no package update explains. | `mojix_tech.automation.aide` |
 | [`fail2ban`](https://github.com/MojiX-Tech/Automation/blob/main/roles/fail2ban/README.md) | Bans hosts that keep failing to log in: reads the journal, bans with nftables, longer bans for hosts that come back. | `mojix_tech.automation.fail2ban` |
+| [`psad`](https://github.com/MojiX-Tech/Automation/blob/main/roles/psad/README.md) | Detects port scans and reports them by mail: its own nftables log rule, reads the journal, mail for real scans only. | `mojix_tech.automation.psad` |
 
 The roles do not depend on each other. Take one, several or all:
 
@@ -81,7 +82,7 @@ written by the releases of this one - changes are made here.
 A fixed version:
 
 ```bash
-ansible-galaxy collection install mojix_tech.automation:1.5.0
+ansible-galaxy collection install mojix_tech.automation:1.6.0
 ```
 
 Straight from GitHub, without Ansible Galaxy:

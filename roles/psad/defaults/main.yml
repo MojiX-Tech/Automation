@@ -1,0 +1,55 @@
+---
+# Packages that are installed.
+#   nftables  the "nft" command for the log rule below; its own service is NOT enabled
+psad_packages:
+  - psad
+  - nftables
+
+# psad finds port scans in the kernel's log of unwanted packets. Something has
+# to write that log.
+#
+# true  = the role adds a small nftables table of its own (inet psad_log). It
+#         only LOGS: every new connection attempt to a port that is not one of
+#         your services. It accepts and drops nothing, and it does not read or
+#         change the firewall of the host.
+# false = your firewall already logs the packets it drops; the role only sets
+#         up psad.
+psad_log_rule: true
+
+# The ports of your services. Connection attempts to every OTHER port are
+# logged for psad. A visitor of a port listed here is never seen as a scanner.
+psad_service_ports_tcp:
+  - 22
+psad_service_ports_udp: []
+
+# At most this many packets are logged - a flood cannot fill the journal.
+psad_log_limit: 20/second burst 500 packets
+psad_log_prefix: "psad: "
+
+# Mail. psad sends one when a scanner reaches psad_email_danger_level:
+#   1 = 5 packets, 2 = 15, 3 = 150, 4 = 1500, 5 = 10000
+# Every public address gets a few stray packets a day - 3 keeps the mails for
+# real scans. The host must be able to send mail with "mail".
+psad_email_alerts: true
+psad_email: root@localhost     # psad wants a full address
+psad_email_danger_level: 3
+
+# The psad package needs a mail server and installs one when the host has
+# none. true = that new mail server accepts mail from this host only and does
+# not listen on the network. A mail server that is already there is never
+# touched.
+psad_local_mail_only: true
+
+# Addresses and networks that are never seen as scanners, e.g. your
+# monitoring server or a vulnerability scanner of your own.
+psad_ignore_ips: []
+
+# Name of this host in the mails, and the networks psad treats as its own.
+psad_hostname: "{{ ansible_facts['hostname'] | default(inventory_hostname) }}"
+psad_home_net: any
+
+# Any other setting of /etc/psad/psad.conf, written as it is, e.g.
+#   psad_extra_settings:
+#     PORT_RANGE_SCAN_THRESHOLD: 2
+#     SCAN_TIMEOUT: 7200
+psad_extra_settings: {}

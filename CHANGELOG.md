@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- New role `psad`: detects port scans and reports them by mail - with its own nftables log
+  rule, reading the journal.
+
 ## 1.5.0
 
 - Every role checks its variables before it starts (`meta/argument_specs.yml`): a wrong type or

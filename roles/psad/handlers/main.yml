@@ -1,0 +1,11 @@
+---
+- name: Load the log rule
+  ansible.builtin.systemd:
+    name: psad-log.service
+    state: restarted
+    daemon_reload: true
+
+- name: Restart psad
+  ansible.builtin.service:
+    name: psad
+    state: restarted
