@@ -12,6 +12,7 @@ body:
         - aide
         - fail2ban
         - psad
+        - unattended_upgrades
     validations:
       required: true
   - type: input

@@ -1,0 +1,83 @@
+---
+- name: Debian or Ubuntu only
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] == 'Debian'
+    fail_msg: "The role unattended_upgrades supports Debian and Ubuntu, not {{ ansible_facts['distribution'] }}."
+    quiet: true
+  tags: [always]
+
+- name: The reboot time is HH:MM or now
+  ansible.builtin.assert:
+    that: unattended_upgrades_automatic_reboot_time is match('^(([01][0-9]|2[0-3]):[0-5][0-9]|now)$')
+    fail_msg: "unattended_upgrades_automatic_reboot_time must be HH:MM or now, not '{{ unattended_upgrades_automatic_reboot_time }}'."
+    quiet: true
+  tags: [always]
+
+- name: Install unattended-upgrades
+  ansible.builtin.apt:
+    name: "{{ unattended_upgrades_packages }}"
+    state: present
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+  tags: [unattended_upgrades_install]
+
+# Read after the files of the distribution (20auto-upgrades,
+# 50unattended-upgrades), which stay as they are.
+- name: Settings in /etc/apt/apt.conf.d/90unattended-upgrades-local
+  ansible.builtin.template:
+    src: 90unattended-upgrades-local.j2
+    dest: /etc/apt/apt.conf.d/90unattended-upgrades-local
+    owner: root
+    group: root
+    mode: "0644"
+  tags: [unattended_upgrades_config]
+
+- name: The time of the updates is a valid systemd calendar value
+  ansible.builtin.command:
+    argv: [systemd-analyze, calendar, "{{ unattended_upgrades_upgrade_time }}"]
+  changed_when: false
+  check_mode: false
+  when: unattended_upgrades_upgrade_time | length > 0
+  tags: [unattended_upgrades_schedule]
+
+- name: Directory for the time of the updates
+  ansible.builtin.file:
+    path: /etc/systemd/system/apt-daily-upgrade.timer.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: unattended_upgrades_upgrade_time | length > 0
+  tags: [unattended_upgrades_schedule]
+
+- name: Time of the updates
+  ansible.builtin.template:
+    src: schedule.conf.j2
+    dest: /etc/systemd/system/apt-daily-upgrade.timer.d/schedule.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: unattended_upgrades_upgrade_time | length > 0
+  notify: Restart the update timer
+  tags: [unattended_upgrades_schedule]
+
+- name: No own time of the updates - the time of the distribution
+  ansible.builtin.file:
+    path: /etc/systemd/system/apt-daily-upgrade.timer.d/schedule.conf
+    state: absent
+  when: unattended_upgrades_upgrade_time | length == 0
+  notify: Restart the update timer
+  tags: [unattended_upgrades_schedule]
+
+# apt-daily refreshes the package lists and downloads, apt-daily-upgrade installs
+- name: Enable and start the timers of apt
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+  tags: [unattended_upgrades_install]

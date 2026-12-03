@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        role: [auditd, aide, fail2ban, psad]
+        role: [auditd, aide, fail2ban, psad, unattended_upgrades]
         os: [debian-12, debian-13, ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
     env:
       SSH: ssh -i tests/vm/key -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR root@127.0.0.1
@@ -40,6 +40,7 @@ jobs:
             aide)     wrong="aide_db_keep=many" ;;
             fail2ban) wrong="fail2ban_loglevel=LOUD" ;;
             psad)     wrong="psad_email_danger_level=9" ;;
+            unattended_upgrades) wrong="unattended_upgrades_mail_report=sometimes" ;;
           esac
           if ansible-playbook -i tests/inventory.ini playbooks/${{ matrix.role }}.yml -e "${wrong}" | tee /tmp/wrong.txt; then
             echo "The role accepted ${wrong}"
@@ -58,6 +59,13 @@ jobs:
           grep -q 'changed=0 ' /tmp/check.txt
       - name: Check the result on the machine
         run: $SSH 'bash -s' < tests/verify-${{ matrix.role }}.sh
+      - name: Run the role with other options and check the result, when the role has such a test
+        if: hashFiles(format('tests/options-{0}.yml', matrix.role)) != ''
+        run: |
+          ansible-playbook -i tests/inventory.ini playbooks/${{ matrix.role }}.yml -e @tests/options-${{ matrix.role }}.yml
+          ansible-playbook -i tests/inventory.ini playbooks/${{ matrix.role }}.yml -e @tests/options-${{ matrix.role }}.yml | tee /tmp/options.txt
+          grep -q 'changed=0 ' /tmp/options.txt
+          $SSH 'bash -s' < tests/verify-${{ matrix.role }}-options.sh
       - name: Show the state of the machine after a failure
         if: failure()
         run: |

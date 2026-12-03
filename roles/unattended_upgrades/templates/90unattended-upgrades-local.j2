@@ -1,0 +1,41 @@
+// Managed by Ansible (role unattended_upgrades) - local changes are overwritten
+{% macro onoff(value) %}{{ 'true' if value | bool else 'false' }}{% endmacro %}
+
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "{{ '1' if unattended_upgrades_enabled | bool else '0' }}";
+APT::Periodic::AutocleanInterval "{{ unattended_upgrades_autoclean_interval }}";
+{% if unattended_upgrades_origins | length > 0 %}
+
+// replaces the choice of the distribution
+#clear Unattended-Upgrade::Allowed-Origins;
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+{% for origin in unattended_upgrades_origins %}
+    "{{ origin }}";
+{% endfor %}
+};
+{% endif %}
+{% if unattended_upgrades_package_blacklist | length > 0 %}
+
+Unattended-Upgrade::Package-Blacklist {
+{% for package in unattended_upgrades_package_blacklist %}
+    "{{ package }}";
+{% endfor %}
+};
+{% endif %}
+
+Unattended-Upgrade::Remove-Unused-Dependencies "{{ onoff(unattended_upgrades_remove_unused_dependencies) }}";
+Unattended-Upgrade::Automatic-Reboot "{{ onoff(unattended_upgrades_automatic_reboot) }}";
+Unattended-Upgrade::Automatic-Reboot-Time "{{ unattended_upgrades_automatic_reboot_time }}";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "{{ onoff(unattended_upgrades_automatic_reboot_with_users) }}";
+{% if unattended_upgrades_mail | length > 0 %}
+
+Unattended-Upgrade::Mail "{{ unattended_upgrades_mail }}";
+Unattended-Upgrade::MailReport "{{ unattended_upgrades_mail_report }}";
+{% endif %}
+{% if unattended_upgrades_extra_settings | length > 0 %}
+
+{% for key, value in unattended_upgrades_extra_settings | dictsort %}
+{{ key }} "{{ value }}";
+{% endfor %}
+{% endif %}

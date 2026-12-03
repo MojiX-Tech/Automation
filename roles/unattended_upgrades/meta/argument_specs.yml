@@ -1,0 +1,53 @@
+---
+argument_specs:
+  main:
+    short_description: Automatic security updates with unattended-upgrades
+    description:
+      - Installs the security updates every day, without touching the files of the distribution.
+    options:
+      unattended_upgrades_packages:
+        type: list
+        elements: str
+        description: Packages that are installed.
+      unattended_upgrades_enabled:
+        type: bool
+        description: Install updates automatically.
+      unattended_upgrades_origins:
+        type: list
+        elements: str
+        description: Which updates are installed; empty keeps the choice of the distribution.
+      unattended_upgrades_package_blacklist:
+        type: list
+        elements: str
+        description: Packages that are never updated automatically (regular expressions).
+      unattended_upgrades_remove_unused_dependencies:
+        type: bool
+        description: Remove packages that are no longer needed.
+      unattended_upgrades_autoclean_interval:
+        type: int
+        description: Days between clean-ups of downloaded package files.
+      unattended_upgrades_automatic_reboot:
+        type: bool
+        description: Reboot when an update asks for it.
+      unattended_upgrades_automatic_reboot_time:
+        type: str
+        description: Time of that reboot, HH:MM or now.
+      unattended_upgrades_automatic_reboot_with_users:
+        type: bool
+        description: Reboot although somebody is logged in.
+      unattended_upgrades_upgrade_time:
+        type: str
+        description: When the updates are installed (systemd calendar value); empty keeps the time of the distribution.
+      unattended_upgrades_upgrade_random_delay:
+        type: str
+        description: Random delay of the start.
+      unattended_upgrades_mail:
+        type: str
+        description: Receiver of a mail about the updates; empty for none.
+      unattended_upgrades_mail_report:
+        type: str
+        choices: [on-change, only-on-error, always]
+        description: When a mail is sent.
+      unattended_upgrades_extra_settings:
+        type: dict
+        description: Any other setting, written as it is.

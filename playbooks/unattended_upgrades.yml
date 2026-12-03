@@ -1,0 +1,7 @@
+---
+# ansible-playbook -i "server1.example.com," playbooks/unattended_upgrades.yml
+- name: (role = unattended_upgrades) install security updates automatically
+  hosts: all
+  become: true
+  roles:
+    - unattended_upgrades

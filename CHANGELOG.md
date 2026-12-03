@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- New role `unattended_upgrades`: automatic security updates - keeps the distribution's choice
+  of updates, with an optional reboot, update time and mail.
+- The tests can run a role a second time with other options than its defaults.
+
 ## 1.6.0
 
 - New role `psad`: detects port scans and reports them by mail - with its own nftables log

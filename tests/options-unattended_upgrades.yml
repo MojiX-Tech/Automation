@@ -1,0 +1,14 @@
+---
+# Second run of the test: the role with other options than its defaults.
+# tests/verify-unattended_upgrades-options.sh checks the result.
+unattended_upgrades_origins:
+  - "origin=Test Packages"
+unattended_upgrades_package_blacklist:
+  - "^test-held$"
+unattended_upgrades_upgrade_time: "03:30"
+unattended_upgrades_upgrade_random_delay: 10m
+unattended_upgrades_mail: root@localhost
+unattended_upgrades_mail_report: always
+unattended_upgrades_automatic_reboot_time: "04:15"
+unattended_upgrades_extra_settings:
+  "Unattended-Upgrade::SyslogEnable": "true"

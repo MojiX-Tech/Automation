@@ -1,0 +1,54 @@
+---
+# Packages that are installed.
+unattended_upgrades_packages:
+  - unattended-upgrades
+
+# false = the package lists are still refreshed, but nothing is installed.
+unattended_upgrades_enabled: true
+
+# Which updates are installed. Empty = what the distribution chose: the
+# security updates (and, on Debian, the updates of a point release).
+# When set, the list replaces that choice, for example:
+#   unattended_upgrades_origins:
+#     - "origin=Debian,codename=${distro_codename}-security,label=Debian-Security"
+#     - "origin=Debian,codename=${distro_codename}-updates"
+unattended_upgrades_origins: []
+
+# Packages that are never updated automatically. Each entry is a regular
+# expression on the package name, e.g. "^linux-image" or "^postgresql-".
+unattended_upgrades_package_blacklist: []
+
+# Remove packages that were installed for another package and are no longer
+# needed (like "apt autoremove"). Old kernels are removed either way.
+unattended_upgrades_remove_unused_dependencies: false
+
+# Days between clean-ups of downloaded package files that can no longer be
+# downloaded. 0 = never.
+unattended_upgrades_autoclean_interval: 7
+
+# Reboot when an update asks for it (a new kernel, for example), at this
+# time (HH:MM, or "now" for right after the update). Without it the update
+# is installed and waits for your next reboot.
+unattended_upgrades_automatic_reboot: false
+unattended_upgrades_automatic_reboot_time: "02:00"
+# Reboot although somebody is logged in.
+unattended_upgrades_automatic_reboot_with_users: false
+
+# When the updates are installed. Empty = the time of the distribution (daily,
+# between 06:00 and 07:00). Any systemd calendar value: "01:00", "Sun 03:00".
+# The start is delayed by a random time up to unattended_upgrades_upgrade_random_delay,
+# so that many servers do not all load their mirror in the same minute.
+unattended_upgrades_upgrade_time: ""
+unattended_upgrades_upgrade_random_delay: 60m
+
+# Receiver of a mail about the updates. Empty = no mail. The host must be able
+# to send mail; the role installs no mail program.
+unattended_upgrades_mail: ""
+# on-change = when something was installed or went wrong, only-on-error, always
+unattended_upgrades_mail_report: on-change
+
+# Any other setting of unattended-upgrades, written as it is, for example:
+#   unattended_upgrades_extra_settings:
+#     "Unattended-Upgrade::SyslogEnable": "true"
+#     "Acquire::http::Dl-Limit": "500"
+unattended_upgrades_extra_settings: {}

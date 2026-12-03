@@ -22,7 +22,7 @@ else
     echo "Created ${repo}"
 fi
 gh repo edit "${repo}" --homepage "https://galaxy.ansible.com/ui/standalone/roles/${owner}/${role}/" \
-    --add-topic ansible --add-topic ansible-role --add-topic debian --add-topic ubuntu --add-topic "${role}" > /dev/null
+    --add-topic ansible --add-topic ansible-role --add-topic debian --add-topic ubuntu --add-topic "$(echo "${role}" | tr _ -)" > /dev/null
 
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
